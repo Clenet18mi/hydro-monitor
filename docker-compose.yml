@@ -1,0 +1,58 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: hydro-monitor-app
+    restart: unless-stopped
+    working_dir: /var/www/html
+    volumes:
+      - ./:/var/www/html
+    networks:
+      - hydro-monitor-network
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      - DATABASE_URL=postgresql://hydro_user:hydro_password@db:5432/hydromonitor
+
+  nginx:
+    image: nginx:alpine
+    container_name: hydro-monitor-nginx
+    restart: unless-stopped
+    ports:
+      - "8001:80"
+    volumes:
+      - ./:/var/www/html
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf
+    networks:
+      - hydro-monitor-network
+    depends_on:
+      - app
+
+  db:
+    image: postgres:15-alpine
+    container_name: hydro-monitor-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: hydromonitor
+      POSTGRES_USER: hydro_user
+      POSTGRES_PASSWORD: hydro_password
+    volumes:
+      - hydro-monitor-db-data:/var/lib/postgresql/data
+    networks:
+      - hydro-monitor-network
+    ports:
+      - "5434:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hydro_user -d hydromonitor"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  hydro-monitor-db-data:
+
+networks:
+  hydro-monitor-network:
+    driver: bridge
