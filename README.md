@@ -2,46 +2,55 @@
 
 Dashboard IoT pour la visualisation et le monitoring de données de capteurs d'eau.
 
-## 🚀 Features
+## 🚀 Démarrage Rapide (Docker)
 
-- ✅ Visualisation de données de capteurs en temps réel
-- ✅ Alertes de fuite par mail avec seuils configurables
-- ✅ Gestion multi-utilisateurs avec rôles
-- ✅ Dashboard temps réel avec WebSockets
-- ✅ Historique des données avec graphiques
-- ✅ Export des données en CSV/PDF
-- ✅ API REST complète
+```bash
+# Démarrer tous les services
+docker-compose up -d
+
+# Initialiser la base de données (première fois seulement)
+docker-compose exec app php bin/console doctrine:migrations:migrate --no-interaction
+
+# Accéder à l'application
+# http://localhost:8001
+```
 
 ## 📋 Prérequis
 
-- PHP 8.2+
-- Composer
-- MySQL 8.0+ ou PostgreSQL 14+
-- Node.js & NPM
+- Docker & Docker Compose
 
-## 🔧 Installation
+## 🔧 Commandes Utiles
 
 ```bash
-composer install
-npm install
-php bin/console doctrine:database:create
-php bin/console doctrine:migrations:migrate
-php bin/console doctrine:fixtures:load
+# Voir les logs
+docker-compose logs -f app
+
+# Arrêter les services
+docker-compose down
+
+# Redémarrer
+docker-compose restart
+
+# Accéder au shell du conteneur
+docker-compose exec app bash
 ```
-
-## 🏃 Démarrage
-
-```bash
-symfony server:start
-```
-
-Application disponible sur `http://localhost:8000`
 
 ## 📦 Technologies
 
 - Symfony 6
-- PHP 8.2+
-- MySQL/PostgreSQL
+- PHP 8.2
+- PostgreSQL 15
 - Chart.js
-- WebSockets (Ratchet)
-- SwiftMailer
+- Doctrine ORM
+
+## 🌐 Ports
+
+- Application : http://localhost:8001
+- PostgreSQL : localhost:5434
+
+## 📊 Features
+
+- Visualisation de données de capteurs en temps réel
+- Alertes de fuite par mail
+- Gestion multi-utilisateurs
+- Dashboard avec graphiques
